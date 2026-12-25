@@ -1,0 +1,16 @@
+let s;
+const game={id:'maze',name:'Maze Dash',help:'Find the green door. Use the arrow keys, or hold your finger where you want to go. The key opens the door.',
+init(){s={lv:0,time:40};build()},
+update(d){s.time-=d;if(s.time<=0){s.time=0;A.over();return}s.fx+=(s.x-s.fx)*Math.min(1,d*22);s.fy+=(s.y-s.fy)*Math.min(1,d*22);if((s.t-=d)>0)return;let k=A.dir(),o=[];if(k[0]||k[1])o=[[k[0],0],[0,k[1]]];else if(A.p.down){const dx=(A.p.x-s.ox)/s.z-s.x-.5,dy=(A.p.y-s.oy)/s.z-s.y-.5;if(Math.hypot(dx,dy)>.5)o=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)]]:[[0,Math.sign(dy)],[Math.sign(dx),0]]}
+if(s.last&&s.last[0]&&o.length>1&&A.dir()[0]&&A.dir()[1])o.reverse();
+for(const q of o)if((q[0]||q[1])&&open(s.x,s.y,q[0],q[1])){s.x+=q[0];s.y+=q[1];s.last=q;s.t=.1;s.seen.add(s.y*s.w+s.x);const c=s.coins.findIndex(c=>c[0]===s.x&&c[1]===s.y);if(c>=0){s.coins.splice(c,1);A.score+=10;A.beep(800,.08,'sine',.06,1200)}
+if(!s.has&&s.x===s.key[0]&&s.y===s.key[1]){s.has=true;A.score+=20;A.beep(500,.2,'sine',.08,1100)}if(s.has&&s.x===s.w-1&&s.y===s.h-1){A.score+=50;s.time+=18+s.lv*2;A.beep(400,.4,'sine',.08,1300);build()}break}},
+draw(g){g.fillStyle='#1b1f2e';g.fillRect(-9,-9,820,520);const z=s.z,X=x=>s.ox+x*z,Y=y=>s.oy+y*z;g.fillStyle='#2c3350';for(const c of s.seen)g.fillRect(X(c%s.w),Y(Math.floor(c/s.w)),z,z);g.fillStyle=s.has?'#3ddc84':'#7a3b46';g.fillRect(X(s.w-1)+z*.2,Y(s.h-1)+z*.12,z*.6,z*.76);
+g.strokeStyle='#9fb0ff';g.lineWidth=3;g.lineCap='round';g.beginPath();for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){if(!open(x,y,1,0)){g.moveTo(X(x+1),Y(y));g.lineTo(X(x+1),Y(y+1))}if(!open(x,y,0,1)){g.moveTo(X(x),Y(y+1));g.lineTo(X(x+1),Y(y+1))}}g.moveTo(X(0),Y(s.h));g.lineTo(X(0),Y(0));g.lineTo(X(s.w),Y(0));g.stroke();
+g.fillStyle='#ffd166';for(const c of s.coins){g.beginPath();g.arc(X(c[0]+.5),Y(c[1]+.5),z*.15,0,7);g.fill()}if(!s.has){const x=X(s.key[0]+.5),y=Y(s.key[1]+.5);g.strokeStyle='#4de1ff';g.lineWidth=4;g.beginPath();g.arc(x-z*.14,y,z*.13,0,7);g.moveTo(x,y);g.lineTo(x+z*.28,y);g.lineTo(x+z*.28,y+z*.14);g.stroke()}
+g.fillStyle='#ff7a59';g.beginPath();g.arc(X(s.fx+.5),Y(s.fy+.5),z*.3,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X(s.fx+.5)-z*.14,Y(s.fy+.5)-z*.12,z*.1,z*.13);g.fillRect(X(s.fx+.5)+z*.05,Y(s.fy+.5)-z*.12,z*.1,z*.13);
+A.text('Maze '+s.lv,400,30,20,'#fff','center');A.text('Time '+Math.ceil(s.time),786,30,22,s.time<11?'#ff5470':'#fff','right')}};
+function open(x,y,dx,dy){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=s.w||ny>=s.h)return false;return s.o.has(Math.min(x,nx)+','+Math.min(y,ny)+(dx?'h':'v'))}
+function build(){s.lv++;s.w=Math.min(26,9+s.lv*2);s.h=Math.min(15,6+s.lv);s.z=Math.min(760/s.w,440/s.h);s.ox=400-s.w*s.z/2;s.oy=270-s.h*s.z/2;s.o=new Set;const v=new Set([0]),st=[[0,0]];while(st.length){const [x,y]=st[st.length-1],n=[[1,0],[-1,0],[0,1],[0,-1]].filter(q=>x+q[0]>=0&&y+q[1]>=0&&x+q[0]<s.w&&y+q[1]<s.h&&!v.has((y+q[1])*s.w+x+q[0]));if(!n.length){st.pop();continue}const q=n[Math.floor(Math.random()*n.length)],a=x+q[0],b=y+q[1];s.o.add(Math.min(x,a)+','+Math.min(y,b)+(q[0]?'h':'v'));v.add(b*s.w+a);st.push([a,b])}
+s.x=s.y=s.fx=s.fy=0;s.t=0;s.has=false;s.seen=new Set([0]);const r=()=>[Math.floor(A.rnd(1,s.w)),Math.floor(A.rnd(0,s.h-1))];s.key=r();s.coins=[...Array(4+s.lv)].map(r)}
+A.go();
